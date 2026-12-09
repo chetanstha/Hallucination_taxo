@@ -70,6 +70,11 @@ textarea{min-height:96px}
 #zoom img{max-width:94vw;max-height:94vh;background:#fff;border-radius:8px}
 footer{max-width:1240px;margin:0 auto;padding:0 18px 30px;font-size:12px;color:var(--ink2)}
 @media(max-width:900px){.hwrap{flex-direction:column;align-items:flex-start}.dept{text-align:left;flex:none}header h1{font-size:22px}.logo{height:72px}}
+.answer{max-height:420px;overflow:auto;line-height:1.55}
+.answer p{margin:0 0 8px}.answer ol,.answer ul{margin:4px 0 8px;padding-left:22px}.answer li{margin:0 0 8px}
+.answer h4{margin:10px 0 4px;color:var(--brown)}.answer a{color:var(--brown2);word-break:break-all}
+.answer code{background:#efe6da;border-radius:4px;padding:0 4px;font-size:13px}
+.mdcode{background:#2b211c;color:#f6efe6;border-radius:6px;padding:10px;overflow:auto;font-size:12.5px}
 </style></head><body>
 
 <header><div class="hwrap">
@@ -158,6 +163,33 @@ const $=id=>document.getElementById(id);
 const pct=(x,d=1)=>x==null||isNaN(x)?'–':(100*x).toFixed(d)+'%';
 const f3=x=>x==null?'–':Number(x).toFixed(3);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Minimal, safe Markdown for model answers: everything is HTML-escaped first; only a few patterns are formatted. */
+function mdInline(t){
+  return t.replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,;:)])/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+}
+function md(src){
+  const parts=String(src).split(/```[^\n]*\n?/); let html='';
+  parts.forEach((chunk,i)=>{
+    if(i%2){html+=`<pre class="mdcode">${esc(chunk.replace(/\n$/,''))}</pre>`;return}
+    let list=null, para=[];
+    const flushP=()=>{if(para.length){html+=`<p>${para.join('<br>')}</p>`;para=[]}};
+    const flushL=()=>{if(list){html+=`</${list}>`;list=null}};
+    for(const raw of esc(chunk).split('\n')){
+      const line=raw.replace(/\s+$/,''), h=line.match(/^(#{1,4})\s+(.*)/), ol=line.match(/^\s*\d+[.)]\s+(.*)/), ul=line.match(/^\s*[-*•]\s+(.*)/);
+      if(!line.trim()){flushP();continue}
+      if(h){flushP();flushL();html+=`<h4>${mdInline(h[2])}</h4>`;continue}
+      if(ol||ul){flushP();const tag=ol?'ol':'ul';if(list!==tag){flushL();html+=`<${tag}>`;list=tag}html+=`<li>${mdInline((ol||ul)[1])}`;continue}
+      if(list&&/^\s+/.test(raw)){html+=`<br>${mdInline(line.trim())}`;continue}
+      flushL();para.push(mdInline(line));
+    }
+    flushP();flushL();
+  });
+  return html;
+}
 const stat=(v,l,src)=>`<div class="stat"><div class="v${/^[A-Za-z]/.test(v)&&!/^χ/.test(v)?' t':''}">${v}</div><div class="l">${l}</div>${src?`<div class="src">${src}</div>`:''}</div>`;
 const pexp=p=>p<1e-3?p.toExponential(1):p.toFixed(3);
 function bar(rate,lo,hi,mx,hiCls){
@@ -261,7 +293,7 @@ $('go').onclick=async()=>{
       : await (await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,judge:$('j').checked,verify:$('v').checked})})).json();
     if(o.error){$('out').innerHTML=`<p class="note warn">${esc(o.error)}</p>`;return}
     const hr=o.historical_rate_category, col=o.risk_band=='high'?'var(--bad)':o.risk_band=='medium'?'var(--warn)':'var(--ok)';
-    const ans=o.response?`<h3>Answer from ${esc(o.answer_model)}</h3><div class="note" style="white-space:pre-wrap;max-height:260px;overflow:auto">${esc(o.response)}</div>
+    const ans=o.response?`<h3>Answer from ${esc(o.answer_model)}</h3><div class="note answer">${md(o.response)}</div>
       <div class="muted">Model's stated confidence: ${o.conf_verbal==null?'n/a':pct(o.conf_verbal,0)} · ${o.latency_s}s</div>`:'';
     let jd='';
     if(o.judge){const v=o.judge.verdict, jc=v=='hallucinated'?'var(--bad)':v=='not_hallucinated'?'var(--ok)':'var(--warn)';
