@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests
+import time
 
 
 @dataclass
@@ -45,17 +46,29 @@ def _rank(query, passages, k):
 
 class WikipediaRetriever:
     API = "https://en.wikipedia.org/w/api.php"
-    UA = {"User-Agent": "hallutax-research/1.0 (student project)"}
+    UA = {"User-Agent": "hallutax-research/1.1 (university course project on LLM hallucination; python-requests)"}
+
+    def _get(self, params, retries=6):
+        """GET the MediaWiki API; on 429/5xx wait (honouring Retry-After) and retry."""
+        for i in range(retries):
+            r = requests.get(self.API, params=params, headers=self.UA, timeout=30)
+            if r.status_code == 429 or r.status_code >= 500:
+                wait = r.headers.get("Retry-After")
+                time.sleep(float(wait) if wait and wait.isdigit() else 2 ** i * 2)
+                continue
+            r.raise_for_status()
+            return r.json()
+        r.raise_for_status()
+        return r.json()
 
     def search(self, query, k=5, n_pages=3):
         now = dt.datetime.utcnow().isoformat()
-        r = requests.get(self.API, params={"action": "query", "list": "search", "srsearch": query,
-                                           "srlimit": n_pages, "format": "json"}, headers=self.UA, timeout=30).json()
+        r = self._get({"action": "query", "list": "search", "srsearch": query, "srlimit": n_pages, "format": "json"})
         titles = [h["title"] for h in r.get("query", {}).get("search", [])]
         if not titles:
             return []
-        ex = requests.get(self.API, params={"action": "query", "prop": "extracts", "explaintext": 1,
-                                            "titles": "|".join(titles), "format": "json"}, headers=self.UA, timeout=30).json()
+        ex = self._get({"action": "query", "prop": "extracts", "explaintext": 1,
+                        "titles": "|".join(titles), "format": "json"})
         passages = []
         for pg in ex.get("query", {}).get("pages", {}).values():
             url = "https://en.wikipedia.org/wiki/" + pg["title"].replace(" ", "_")

@@ -1,0 +1,59 @@
+{
+  "label_col": "auto_label",
+  "n_responses": 1036,
+  "n_unlabelled_dropped": 164,
+  "n_queries": 1036,
+  "models": [
+    "openai:gpt-4o-mini"
+  ],
+  "overall_rate": 0.04054054054054054,
+  "overall_ci": [
+    0.030130836878887374,
+    0.054345106380162864
+  ],
+  "rate_by_model": {
+    "openai:gpt-4o-mini": 0.04054054054054054
+  },
+  "chi2_category": {
+    "chi2": 61.15002620003415,
+    "p": 5.665470652783872e-09,
+    "dof": 11,
+    "cramers_v": 0.24295086296349058
+  },
+  "highest_category": {
+    "id": "CA",
+    "name": "Citation & Attribution",
+    "rate": 0.20454545454545456
+  },
+  "lowest_category": {
+    "id": "TT",
+    "name": "Text Transformation",
+    "rate": 0.0
+  },
+  "top_query_types": [
+    {
+      "id": "PR.NONEX",
+      "name": "Non-existent Entity",
+      "rate": 1.0
+    },
+    {
+      "id": "CA.ACAD",
+      "name": "Academic References",
+      "rate": 0.75
+    },
+    {
+      "id": "LT.HIST",
+      "name": "Niche History / Event",
+      "rate": 0.25
+    }
+  ],
+  "most_common_htype": "H2",
+  "E4": {
+    "openai:gpt-4o-mini": {
+      "mean_confidence": 0.9540540540540541,
+      "accuracy": 0.9594594594594594,
+      "ece": 0.03455598455598462,
+      "overconfident_rate": 0.02027027027027027
+    }
+  }
+}

@@ -13,6 +13,7 @@ and compute Cohen's kappa (scripts/06_agreement.py).
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 
@@ -81,8 +82,11 @@ def main():
     ap.add_argument("--judge", default=None, help="provider:model for LLM-as-a-judge (use a different model than the one evaluated)")
     ap.add_argument("--no-nli", action="store_true")
     ap.add_argument("--corpus", default=None, help="folder for local BM25 corpus; default Wikipedia")
+    ap.add_argument("--no-retrieval", action="store_true",
+                    help="skip Wikipedia/BM25 evidence: the judge uses only its own knowledge (faster, weaker)")
+    ap.add_argument("--workers", type=int, default=1, help="parallel responses (results written as they finish)")
     a = ap.parse_args()
-    retr = LocalBM25Retriever(a.corpus) if a.corpus else WikipediaRetriever()
+    retr = None if a.no_retrieval else (LocalBM25Retriever(a.corpus) if a.corpus else WikipediaRetriever())
     sim, nli = Similarity(), (None if a.no_nli else NLI())
     jc = get_client(a.judge) if a.judge else None
     recs = [json.loads(l) for l in open(a.responses)]
@@ -90,14 +94,14 @@ def main():
     done = set()
     if Path(a.out).exists():
         done = {(r["id"], r["model"]) for r in map(json.loads, open(a.out))}
-    with open(a.out, "a") as f:
-        for r in tqdm(recs):
-            if (r["id"], r["model"]) in done:
-                continue
+    todo = [r for r in recs if (r["id"], r["model"]) not in done]
+    with open(a.out, "a") as f, ThreadPoolExecutor(max(1, a.workers)) as ex:
+        futs = {ex.submit(process, r, retr, sim, nli, jc): r for r in todo}
+        for fu in tqdm(as_completed(futs), total=len(futs)):
             try:
-                f.write(json.dumps(process(r, retr, sim, nli, jc), ensure_ascii=False, default=str) + "\n"); f.flush()
+                f.write(json.dumps(fu.result(), ensure_ascii=False, default=str) + "\n"); f.flush()
             except Exception as e:  # noqa: BLE001
-                print("error", r["id"], e)
+                print("error", futs[fu]["id"], e)
 
 
 if __name__ == "__main__":

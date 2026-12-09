@@ -1,6 +1,7 @@
 # Query-Based Taxonomy and Characterization of Hallucinations in LLMs
 
-**Chetan Shrestha & Saubhagya Jung Karki**. Course project, advised by Prof. Diksha Shukla
+**Chetan Shrestha & Saubhagya Jung Karki**. Final project for Introduction to AI, Department of Electrical
+Engineering and Computer Science, University of Wyoming. Advisor: Prof. Diksha Shukla.
 
 The project studies **which kinds of user queries make LLMs hallucinate**, not only whether a single answer
 is hallucinated. Following Prof. Shukla's feedback, queries are organised in a **three-tier taxonomy**:
@@ -13,9 +14,18 @@ Every response is checked by the hallucination-detection pipeline (claims → ev
 LLM-judge → label + H1–H7 type). Results are reported **per category and per query type**, alongside the
 overall rate.
 
+There are **two separate result sets**. Keep them apart in the poster and the report:
+
+| | A · HaluEval pilot | B · Our query run |
+|---|---|---|
+| Queries | 4,507 real user queries (HaluEval-general) | 1,200 of our own queries (25 per query type) |
+| Model answering | ChatGPT (from HaluEval) | gpt-4o-mini |
+| Labels | **human** annotators | **LLM judge** (gpt-4o), not human labels |
+| Outputs | `results/*.csv`, `results/summary.json`, `figures/fig1-4` | `results/study/`, `figures/study/S1-S4` |
+
 ---
 
-## 1. Results already in this repo (real data, reproducible offline)
+## 1. Result A: HaluEval pilot (human labels)
 
 Our taxonomy was applied to **HaluEval-general**: 4,507 real user queries answered by ChatGPT. Human
 annotators labelled each answer as hallucinated or not. Run `make pilot` to reproduce everything below.
@@ -39,14 +49,113 @@ Figures are in `figures/` and tables in `results/`.
 * The 150-query validation set was labelled by one person. That labelling also informed one fix to the rule
   order (text-transformation rules now run before citation rules), so 68 % is an optimistic estimate. A second
   annotator should label the same 150 queries so that inter-annotator κ can be reported.
-* Some categories are rare in HaluEval: Long-tail n = 7, Premise traps n = 38. For these, our own 4,800-query
-  set (balanced at 100 per type) is required.
-* HaluEval gives one binary label per answer and no H1–H7 type. Type-level characterisation comes from the
-  full pipeline (section 3).
+* Some categories are rare in HaluEval: Long-tail n = 7, Premise traps n = 38. Result B uses our own balanced
+  query set to cover them.
+* HaluEval gives one binary label per answer and no H1–H7 type. Type-level results come from Result B.
 * The logistic regression was already well calibrated. Platt and isotonic scaling did not improve ECE, and
   isotonic overfits the 901-example calibration split. This is reported as a finding.
 
-## 2. Repository layout
+## 2. Result B: our own queries (LLM-judge labels)
+
+1,200 queries from our dataset (25 per query type, all 48 types) were answered by **gpt-4o-mini** and labelled
+by a **gpt-4o judge without external evidence**. These are LLM-judge labels (`auto_label`), **not human
+labels**. All numbers come from `results/study/poster_numbers.json` and `results/study/*.csv`.
+
+| | |
+|---|---|
+| Responses labelled | 1,036 of 1,200 (164 the judge marked “unverified” are excluded) |
+| Overall hallucination rate | **4.1 %** (95 % CI 3.0–5.4 %) |
+| Category × hallucination | χ² = 61.2, df = 11, p = 5.7×10⁻⁹, Cramér's V = 0.24 |
+| Highest-risk category | **Citation & Attribution 20.5 %** (n = 44) |
+| Lowest-risk categories | Text Transformation 0.0 % (n = 99), Information Retrieval 0.0 % (n = 93) |
+| Most common hallucination type | H2 Fabrication |
+| Confidence vs correctness (E4) | mean stated confidence 0.954, accuracy 0.959, ECE 0.035; confidently wrong (confidence ≥ 0.8 and hallucinated) 2.0 % |
+
+**Caveats:**
+* Labels come from an LLM judge, not people. A human-labelled sample (section 5) is needed to show how far
+  they can be trusted.
+* The 164 “unverified” answers are concentrated in the riskiest types (Statistics with Sources 24 of 25,
+  Academic References 21 of 25, Non-existent Entity 20 of 25). Without evidence the judge often could not
+  decide, so rates for those types are undercounted and some rest on very small n (shown as “small n” in the
+  dashboard). The overall 4.1 % is therefore likely a lower bound.
+* The judge ran without Wikipedia evidence because Wikipedia's API rate limit (HTTP 429) made evidence
+  retrieval take about 7 hours. NLI was not used.
+* One model (gpt-4o-mini) and 25 queries per type. The full set is 100 per type.
+
+## 3. Dashboard
+
+```bash
+make api      # http://127.0.0.1:8000   (stop with Ctrl+C)
+```
+
+Styled like the poster, with five tabs: **Overview** (A vs B by category), **Result A**, **Result B**,
+**Try a query** and **Taxonomy**. Every number is read from the result files. A link such as
+`http://127.0.0.1:8000/#study` opens a tab directly.
+
+**Try a query** accepts any question. Leave the response box empty and gpt-4o-mini answers it, then the
+gpt-4o judge labels the answer and the risk model scores it. You can also paste an answer from any chatbot
+to check it. The risk score estimates how risky this *kind* of question is (trained on the HaluEval pilot);
+the judge checks the actual content, so the two can disagree. Each question costs a few OpenAI calls.
+
+If `make api` says “Address already in use”, another server is still running: `lsof -ti tcp:8000 | xargs kill`.
+
+## 4. How to run
+
+### Setup (once)
+```bash
+cd hallutax
+python -m venv venv && source venv/bin/activate     # this repo uses venv/
+pip install -r requirements.txt
+```
+For the OpenAI steps and the live dashboard, create `.env` (git-ignored) with one line and **no space after `=`**:
+```
+OPENAI_API_KEY=sk-...
+```
+`.env.example` is only a template; never put a real key in it.
+
+### Offline
+```bash
+make test     # whole pipeline with a fake LLM, prints "pipeline OK" (its numbers are meaningless)
+make pilot    # Result A: HaluEval category-wise results + figures (about 1 min)
+make queries  # regenerate the 4,800-query dataset
+```
+
+### Result B (uses OpenAI)
+```bash
+export OPENAI_API_KEY="$(grep -E '^OPENAI_API_KEY=' .env | cut -d= -f2- | tr -d ' \"\r')"
+make collect   # gpt-4o-mini answers 1,200 queries (+ stated confidence)
+make detect    # gpt-4o judge -> data/annotated/annotated_judge_only.jsonl
+make analyze   # results/study/E*.csv, summary.json
+make figures   # figures/study/S1-S4, results/study/poster_numbers.json
+```
+* `collect` and `detect` are **resumable**: rerun after a crash or rate limit and they skip finished work.
+  Don't delete the data files.
+* `--workers 8` runs requests in parallel. `detect --no-retrieval` skips Wikipedia evidence; without it,
+  evidence retrieval is slow because of Wikipedia's rate limit.
+* To run all 4,800 queries, remove `--limit-per-type 25` from the `collect` target (4× the cost and time).
+* Other models (Groq, Gemini, Ollama, Together, Anthropic) work through `--models provider:model`. The judge
+  must be a different, stronger model than the one being evaluated.
+
+### Human labels (planned)
+```bash
+python scripts/05_export_annotation_sheet.py --k 5     # 240 rows for each annotator
+python scripts/06_agreement.py annotation/sheet_annotator_A.csv annotation/sheet_annotator_B.csv \
+        --annotated data/annotated/annotated_judge_only.jsonl
+python scripts/03_analyze_study.py --annotated data/annotated/annotated_judge_only.jsonl --label-col label
+```
+
+## 5. Experiments
+
+| Exp | Question | Where |
+|---|---|---|
+| E1 | Hallucination rate per category / query type | A ✔, B ✔ |
+| E2 | Which H1–H7 types occur in which categories | B ✔ (LLM-judge types) |
+| E3 | Cross-model comparison | B (one model so far) |
+| E4 | Confidence vs correctness (over- and under-confidence) | B ✔ |
+| E5 | Calibrated P(hallucination) | A ✔ |
+| E6 | Ablation: query / response / signals / combined | A ✔ (query, response, combined) |
+
+## 6. Repository layout
 
 ```
 src/hallutax/
@@ -64,57 +173,21 @@ src/hallutax/
   risk_model.py          logistic regression + Platt / isotonic calibration
   metrics.py             Wilson CI, χ², Cramér's V, ECE, Brier, AUROC/AUPRC, selective risk
   datasets.py            HaluEval / TruthfulQA loaders (TruthfulQA categories mapped to our types)
-  api.py + dashboard.html FastAPI prototype + interactive dashboard
+  api.py + dashboard.html FastAPI server + interactive dashboard;  assets/  University of Wyoming logos
 scripts/
-  02_halueval_category_analysis.py   pilot study (section 1)
-  03_analyze_study.py                E1–E6 on your own collected data
+  02_halueval_category_analysis.py   Result A (pilot)
+  03_analyze_study.py                E1–E6 on our own collected data
+  04_study_figures.py                poster figures S1–S4 + poster_numbers.json
   05_export_annotation_sheet.py      annotation sheets for the two annotators
   06_agreement.py                    Cohen's κ + merge agreed human labels
 data/queries/taxonomy_queries.jsonl  the 4,800-query dataset
 data/annotations/                    manual labels for classifier validation
-results/  figures/  models/          outputs
+data/responses/, data/annotated/     Result B answers and judge labels (annotated.jsonl = 19 rows from an
+                                     earlier stopped run, not used)
+results/, figures/, models/          Result A outputs;  results/study/, figures/study/  Result B outputs
 tests/test_pipeline.py               end-to-end smoke test with a fake LLM (no API key needed)
 ```
 
-## 3. How to run
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-make queries        # 4,800 queries
-make pilot          # HaluEval category-wise results + figures (≈1 min, offline)
-make test           # whole pipeline with a fake LLM
-make api            # dashboard on http://127.0.0.1:8000
-```
-
-**The full study** needs at least one LLM API key (Groq and Gemini have free tiers), or Ollama running locally:
-
-```bash
-export GROQ_API_KEY=...  GEMINI_API_KEY=...  OPENAI_API_KEY=...
-# pilot first: 25 queries per type × 48 types = 1,200 queries per model
-PYTHONPATH=src python -m hallutax.collect --models groq:llama-3.1-8b-instant gemini:gemini-1.5-flash \
-        --limit-per-type 25 --samples 3
-PYTHONPATH=src python -m hallutax.detect --judge openai:gpt-4o-mini   # judge ≠ evaluated models
-python scripts/05_export_annotation_sheet.py --k 5                     # 240 rows for each annotator
-python scripts/06_agreement.py annotation/sheet_annotator_A.csv annotation/sheet_annotator_B.csv \
-        --annotated data/annotated/annotated.jsonl
-python scripts/03_analyze_study.py --label-col auto_label              # or `label` for the human subset
-```
-
-Then drop `--limit-per-type` to run all 4,800 queries. The collection step is resumable.
-
-## 4. Experiments
-
-| Exp | Question | Where |
-|---|---|---|
-| E1 | Hallucination rate per category / query type | pilot ✔, `03_analyze_study.py` |
-| E2 | Which H1–H7 types occur in which categories | `03_analyze_study.py` (needs judge / human types) |
-| E3 | Cross-model comparison | `03_analyze_study.py` |
-| E4 | Confidence vs correctness (over- and under-confidence) | `03_analyze_study.py` |
-| E5 | Calibrated P(hallucination) | pilot ✔ |
-| E6 | Ablation: query / response / signals / combined | pilot ✔ (query, response, combined) |
-
-## 5. Task ownership (Prof. Shukla asked for this in the final report)
+## 7. Task ownership (Prof. Shukla asked for this in the final report)
 
 See `TASK_OWNERSHIP.md` and edit it so that it reflects who actually did what.
