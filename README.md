@@ -23,6 +23,20 @@ There are **two separate result sets**. Keep them apart in the poster and the re
 | Labels | **human** annotators | **LLM judge** (gpt-4o), not human labels |
 | Outputs | `results/*.csv`, `results/summary.json`, `figures/fig1-4` | `results/study/`, `figures/study/S1-S4` |
 
+### Quick start
+
+```bash
+git clone https://github.com/chetanstha/Hallucination_taxo.git
+cd Hallucination_taxo
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+make test     # prints "pipeline OK"
+make api      # dashboard at http://127.0.0.1:8000
+```
+
+All results and figures are included, so the dashboard works without an API key. A key is only needed for
+the live "Try a query" tab and for new model runs (see [How to run](#4-how-to-run)).
+
 ---
 
 ## 1. Result A: HaluEval pilot (human labels)
@@ -103,15 +117,14 @@ If `make api` says “Address already in use”, another server is still running
 
 ### Setup (once)
 ```bash
-cd hallutax
-python -m venv venv && source venv/bin/activate     # this repo uses venv/
+python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
-For the OpenAI steps and the live dashboard, create `.env` (git-ignored) with one line and **no space after `=`**:
+For the OpenAI steps and the live "Try a query" tab, copy the template and add your own key
+(no space after `=`). `.env` is git-ignored; never put a real key in `.env.example`.
+```bash
+cp .env.example .env      # then edit: OPENAI_API_KEY=sk-...
 ```
-OPENAI_API_KEY=sk-...
-```
-`.env.example` is only a template; never put a real key in it.
 
 ### Offline
 ```bash
@@ -186,8 +199,40 @@ data/responses/, data/annotated/     Result B answers and judge labels (annotate
                                      earlier stopped run, not used)
 results/, figures/, models/          Result A outputs;  results/study/, figures/study/  Result B outputs
 tests/test_pipeline.py               end-to-end smoke test with a fake LLM (no API key needed)
+docs/meeting_shukla_action_items.md  advisor feedback that shaped the taxonomy
+Makefile                             all commands (make test / pilot / collect / detect / analyze / figures / api)
 ```
 
-## 7. Task ownership (Prof. Shukla asked for this in the final report)
+## 7. Task ownership
 
-See `TASK_OWNERSHIP.md` and edit it so that it reflects who actually did what.
+Who led and supported each part of the project is listed in [`TASK_OWNERSHIP.md`](TASK_OWNERSHIP.md).
+
+## 8. Data and credits
+
+| Data | Source | License |
+|---|---|---|
+| `data/raw/general_data.json`, `data/raw/qa_data.json` | HaluEval, Li et al., EMNLP 2023 ([RUCAIBox/HaluEval](https://github.com/RUCAIBox/HaluEval)) | see the HaluEval repository |
+| `data/raw/TruthfulQA.csv` | TruthfulQA, Lin et al., ACL 2022 ([sylinrl/TruthfulQA](https://github.com/sylinrl/TruthfulQA)) | see the TruthfulQA repository |
+| `data/queries/`, `data/annotations/` | created for this project | MIT (this repository) |
+| `data/responses/`, `data/annotated/` | answers from OpenAI gpt-4o-mini, labels from a gpt-4o judge | MIT (this repository) |
+
+Methods build on FActScore (Min et al., EMNLP 2023), SelfCheckGPT (Manakul et al., EMNLP 2023) and
+temperature/Platt calibration (Guo et al., ICML 2017). The University of Wyoming logo in
+`src/hallutax/assets/` is a trademark of the University of Wyoming and is used only to identify this course
+project; it is not covered by the MIT license.
+
+## 9. License
+
+Code and project-created data: [MIT](LICENSE). Third-party datasets keep their original licenses (section 8).
+
+## 10. Citation
+
+```bibtex
+@misc{shrestha2026hallutax,
+  title  = {Query-Based Taxonomy and Characterization of Hallucinations in Large Language Models},
+  author = {Shrestha, Chetan and Karki, Saubhagya Jung},
+  year   = {2026},
+  note   = {Course project, Introduction to AI, University of Wyoming. Advisor: Diksha Shukla},
+  url    = {https://github.com/chetanstha/Hallucination_taxo}
+}
+```

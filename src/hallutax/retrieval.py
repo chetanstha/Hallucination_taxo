@@ -62,7 +62,7 @@ class WikipediaRetriever:
         return r.json()
 
     def search(self, query, k=5, n_pages=3):
-        now = dt.datetime.utcnow().isoformat()
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
         r = self._get({"action": "query", "list": "search", "srsearch": query, "srlimit": n_pages, "format": "json"})
         titles = [h["title"] for h in r.get("query", {}).get("search", [])]
         if not titles:
@@ -79,7 +79,7 @@ class WikipediaRetriever:
 
 class LocalBM25Retriever:
     def __init__(self, folder):
-        now = dt.datetime.utcnow().isoformat()
+        now = dt.datetime.now(dt.timezone.utc).isoformat()
         self.passages = []
         for f in Path(folder).rglob("*"):
             if f.suffix in (".txt", ".md"):
