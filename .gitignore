@@ -1,0 +1,18 @@
+# secrets
+.env
+
+# environments and caches
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# local-only files (not for the public repo)
+private/
+.dashboard_preview/
+
+# run logs (regenerated on every run)
+results/api_log.txt
+results/study_analyze_log.txt
+data/**/*_log*.txt

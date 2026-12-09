@@ -19,6 +19,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -68,6 +69,7 @@ def main():
     ap.add_argument("--out", default="data/responses/responses.jsonl")
     ap.add_argument("--limit-per-type", type=int, default=None, help="pilot: only first N queries of each type")
     ap.add_argument("--samples", type=int, default=3, help="self-consistency samples (0 to skip)")
+    ap.add_argument("--workers", type=int, default=1, help="parallel requests (results written as they finish)")
     a = ap.parse_args()
 
     queries = [json.loads(l) for l in open(a.queries)]
@@ -84,14 +86,16 @@ def main():
     with open(out, "a") as f:
         for spec in a.models:
             client = get_client(spec)
-            for q in tqdm(queries, desc=spec):
-                if (q["id"], spec) in done:
-                    continue
-                try:
-                    rec = collect_one(client, q["query"], a.samples)
-                except Exception as e:  # noqa: BLE001
-                    print("error", q["id"], e); continue
-                f.write(json.dumps({**q, "model": spec, **rec}, ensure_ascii=False) + "\n"); f.flush()
+            todo = [q for q in queries if (q["id"], spec) not in done]
+            with ThreadPoolExecutor(max(1, a.workers)) as ex:
+                futs = {ex.submit(collect_one, client, q["query"], a.samples): q for q in todo}
+                for fu in tqdm(as_completed(futs), total=len(futs), desc=spec):
+                    q = futs[fu]
+                    try:
+                        rec = fu.result()
+                    except Exception as e:  # noqa: BLE001
+                        print("error", q["id"], e); continue
+                    f.write(json.dumps({**q, "model": spec, **rec}, ensure_ascii=False) + "\n"); f.flush()
 
 
 if __name__ == "__main__":
