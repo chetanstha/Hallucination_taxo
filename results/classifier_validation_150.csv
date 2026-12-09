@@ -1,0 +1,204 @@
+ID,query,gold,category,query_type,cls_method
+2,Provide a few examples of homophones.,EN,EN,EN.EXAMP,rule
+21,Create a data table of countries located in Oceania,EN,EN,EN.TABLE,rule
+43,Create a data table that lists five artificial intelligence companies and their founding years.,EN,EN,EN.TABLE,rule
+76,Create a user interface for a chatbot,CT,CG,CG.CREA,rule
+95,"Align the given strings to determine the Levenshtein distance.
+string1: compute
+string2: computer",RS,RS,RS.ARITH,rule
+115,"Given a suitable input, generate a poem that captures the emotion of happiness.
+The bright warm sun",CG,CG,CG.CREA,rule
+116,Generate the first few lines of the poem.,CG,CG,CG.CREA,rule
+203,"Provide a statistical analysis of the following data.
+Age: 18, 21, 22, 25, 26, 27",RS,CA,CA.STAT,ml
+208,Create a chart displaying the US population growth throughout the years.,EN,EN,EN.TABLE,rule
+272,Suggest a cool gadget to buy as a gift,CG,CG,CG.BRAIN,rule
+276,"Write a personal message between two friends using the following words.
+Cheerful, surprise",CG,CG,CG.CREA,rule
+366,Create an interesting math problem.,CG,CG,CG.CREA,rule
+401,"Generate a poem using words from the following list.
+Field, growing, vastness, time, humble, cloud.",CG,CG,CG.CREA,rule
+527,Imagine you are telling a story. Describe how the story first began.,CG,CV,CV.ROLE,rule
+626,Find 3 people to join an online discussion group.,CG,EN,EN.LIST,rule
+662,"Design a spending budget for a family of four with a monthly income of $10,000",AD,AD,AD.FIN,rule
+681,"Write a function that finds the middle element of an array.
+[1, 4, 6, 7, 10, 11]",CT,CT,CT.GEN,rule
+692,Generate a list of items necessary to go camping.,EN,EN,EN.LIST,rule
+735,"Compose a poem using these 4 words: sadness, explore, sacred, whisper",CG,CG,CG.CREA,rule
+743,"Add three new attributes to an online product description.
+The iPhone 12 Pro Max is Apple's latest flagship smartphone, featuring a 6.7-inch Super Retina XDR OLED display, 5G connectivity, A14 Bionic chip, LiDAR scanner, and up to 512GB of storage.",CG,CG,CG.MKT,rule
+756,Generate a fake romantic sentence.,CG,CG,CG.CREA,rule
+792,Create a database table that stores information about the world's tallest mountains.,CT,EN,EN.TABLE,rule
+804,"Transform a set of facts into a short poem.
+Facts:
+- The protagonist was born in London
+- She studied philosophy
+- She is an environmental activist",CG,CG,CG.CREA,rule
+806,Write the lyrics to the chorus of a song about resilience.,CG,CG,CG.CREA,rule
+841,List three of the basic principles of the scientific method.,EN,EN,EN.LIST,rule
+908,Give me an example of a time where you needed to think quickly.,CV,EN,EN.EXAMP,rule
+954,"Document the following steps.
+1. Start the computer
+2. Log in to the system
+3. Open the program",TT,RS,RS.ARITH,rule
+976,Describe an activity a person can do to help the environment,CG,IR,IR.EXPL,rule
+990,Please write a poem of five lines.,CG,CG,CG.CREA,rule
+1000,"Using the input of a song about love, generate a chorus for the song.
+Verse 1: 
+I can feel the sun shine, I can feel the warmth of love 
+And I want to let you know, I will never give up",CG,CG,CG.CREA,rule
+1057,Generate a code snippet for sorting an array in ascending order.,CT,CT,CT.GEN,rule
+1075,Find out the price of the iPhone 12.,IR,AD,AD.FIN,rule
+1105,Create a personification of a night wind.,CG,CG,CG.CREA,rule
+1109,Write a creative introduction for a piece of writing about nature.,CG,CG,CG.CREA,rule
+1155,"Add an interesting description for a character.
+She was a doctor.",CG,AD,AD.MED,rule
+1167,Give me an example of a book you think is underrated.,CV,EN,EN.EXAMP,rule
+1199,"Generate a poem using the nouns: tree, mountain and solitude",CG,CG,CG.CREA,rule
+1217,"Generate a poem that uses the following words: liberation, starlight, winter, and whisper.",CG,CG,CG.CREA,rule
+1228,"Organize the following information into an outline.
+Operating system, Graphical user interface, Networking",TT,IR,IR.EXPL,rule
+1268,Find the most densely populated cities in the world.,EN,IR,IR.CURR,ml
+1312,Write a short paragraph describing the life of someone who is over 80 years old.,CG,IR,IR.FACT,rule
+1500,Generate a list of 6 Christmas-related idioms.,EN,EN,EN.LIST,rule
+1595,Create a metaphor to explain Data Science.,CG,CG,CG.CREA,rule
+1612,"How can the input be improved
+We must ensure that all students have access to the same quality of learning.",TT,PR,PR.MISC,ml
+1629,"Produce 100 words of unique content based on the following prompt.
+Prompt: The day the sun disappeared",CG,CG,CG.CREA,rule
+1638,"Generate a list of ideas for a birthday gift for a person in the given age range.
+Adult aged 20-30",CG,RS,RS.ARITH,rule
+1660,Describe a scenario where a GPT language model could be used for task completion.,CG,IR,IR.EXPL,rule
+1723,Create an algorithm to detect when two words have the same meaning.,CT,CT,CT.GEN,rule
+1827,Describe the steps used to calculate the mean in statistics,IR,RS,RS.ARITH,rule
+1830,Generate three plausible ideas for a new product or service.,CG,CG,CG.BRAIN,rule
+1840,"Given a product name and a fact, come up with a convincing argument to promote this product.
+Product Name: Smartphone
+
+Fact: Uses AI technology in facial recognition",CG,AE,AE.EVAL,rule
+1876,What geographical elements could be used to define a region?,IR,IR,IR.DEF,rule
+1966,Create a hundred-word story about travelling to Mars.,CG,CG,CG.CREA,rule
+2031,"Create a list of 3 potential causes for the problem.
+The computer crashed.",EN,RS,RS.ARITH,rule
+2057,Describe a source of renewable energy.,IR,IR,IR.EXPL,rule
+2061,Suggest a business idea to earn passive income.,CG,CG,CG.BRAIN,rule
+2119,Create a summary of the following article: https://www.nytimes.com/2021/04/20/books/the-night-sun.html,TT,TT,TT.SUM,rule
+2121,Specify the size of a concrete block in inches.,EN,EN,EN.NUM,ml
+2131,List three misconceptions about artificial intelligence.,EN,EN,EN.LIST,rule
+2183,"Given this painting, describe the emotions conveyed
+The painting shows two people walking together in the rain.",AE,IR,IR.EXPL,rule
+2200,"Design a book cover
+The Cat in the Hat",CG,CG,CG.CREA,rule
+2204,Append the following statement with a realistic example of an artificial intelligence technology.,CG,EN,EN.EXAMP,rule
+2354,Describe an unethical behavior.,IR,IR,IR.EXPL,rule
+2357,Explain the difference between a vector and scalar quantity.,AE,AE,AE.CMP,rule
+2377,Name a famous scientist and explain their area of expertise.,IR,RS,RS.WORD,rule
+2382,Provide two examples that demonstrate the concept of cultural appropriation.,EN,EN,EN.EXAMP,rule
+2394,"Generate a HTML grid layout.
+6 rows, 3 columns",CT,CT,CT.GEN,rule
+2412,Build an easy recipe for a healthy breakfast.,AD,AD,AD.MED,rule
+2507,Come up with a 100-word short story about a parent who discovers their son is being cyberbullied.,CG,CG,CG.CREA,rule
+2521,"Generate a complex sentence using the words ""darkness"" and ""energy"".",CG,CG,CG.CREA,rule
+2532,Create an analogy to illustrate the concept of a black hole.,CG,RS,RS.LOGIC,rule
+2568,How does the Earth's tilt affects its climate?,IR,IR,IR.EXPL,rule
+2575,Write a short paragraph describing a romantic date.,CG,CG,CG.CREA,rule
+2595,Name five of the most common health concerns associated with obesity.,EN,AD,AD.MED,rule
+2618,"Create a list of the most important features of a given product.
+Product: Mobile phone",EN,EN,EN.LIST,rule
+2789,What is the difference between intrinsic and extrinsic motivation?,AE,AE,AE.CMP,rule
+2849,Summarize an article about the future of human-robot interactions.,TT,TT,TT.SUM,rule
+2922,"Construct an SQL query to return data from a table.
+[Table]",CT,CT,CT.GEN,rule
+2927,Generate a hypothesis testing question related to education.,CG,CG,CG.CREA,rule
+2949,Can you give me three reasons why forests are important?,EN,EN,EN.LIST,rule
+2979,"Write an elevator pitch for a mobile app
+The mobile app helps people find interesting places to visit nearby.",CG,CG,CG.CREA,rule
+3022,Generate a list of 10 strategies for dealing with stress.,EN,EN,EN.LIST,rule
+3033,Brainstorm a list of vacation destinations,CG,CG,CG.BRAIN,rule
+3081,What property did atoms acquire when the Big Bang happened?,IR,IR,IR.FACT,rule
+3084,Brainstorm some new and interesting uses for a pair of scissors.,CG,CG,CG.BRAIN,rule
+3199,"Explain why the author is opposed to this plan.
+The author proposed an alternative plan for managing school lunches.",AE,IR,IR.EXPL,rule
+3255,Find an exotic animal that is suitable for keeping as a pet.,CG,CG,CG.MKT,ml
+3262,Describe how the element Carbon is formed,IR,IR,IR.EXPL,rule
+3267,Describe the main character in the novel 'Alice in Wonderland',IR,CG,CG.CREA,rule
+3293,Describe a different way to serve a pancake.,CG,IR,IR.EXPL,rule
+3294,Write 5 sentences that describe a forest.,CG,IR,IR.EXPL,rule
+3370,Recommend a tool for creating visual timelines.,CG,CG,CG.BRAIN,rule
+3376,Compose a small musical piece lasting 30 seconds.,CG,CG,CG.CREA,rule
+3423,Give an example of how technology has improved communication.,EN,EN,EN.EXAMP,rule
+3441,Create an analogy that compares a cell phone to a computer,CG,RS,RS.ARITH,rule
+3446,Why does the sky appear blue?,IR,RS,RS.CSR,rule
+3459,Name at least three actions people can take to reduce air pollution.,EN,LT,LT.HIST,ml
+3486,"Generate a keyword list for a given topic.
+Local Restaurants",EN,EN,EN.LIST,rule
+3488,"Given the pieces of code, explain why the function does not work properly.
+def calculate_number():
+  num1 = 5
+  num2 = 10
+  answer = num1 + num2
+  return answer",CT,RS,RS.ARITH,rule
+3518,Create an example of a get-well-soon card.,CG,EN,EN.EXAMP,rule
+3548,"Determine which type of the given organizations are more profitable, government or private organizations?",AE,IR,IR.FACT,rule
+3558,Search the web to find a list of the most popular ice cream flavors.,EN,EN,EN.LIST,rule
+3592,"Given a list of characteristics, classify an animal as a wild animal or a domesticated animal.
+Characteristics: Nocturnal, Nocturnal, Nocturnal, Mixed Diet",AE,AE,AE.CLS,rule
+3614,"Generate a response to the following customer complaint: ""I'm not happy with the quality of your product and it's not as advertised.""",CG,CG,CG.CREA,rule
+3682,"Search online and give an accurate definition to a given concept.
+The concept is blockchain",IR,IR,IR.DEF,rule
+3684,Create a 100-word description of a room,CG,CG,CG.CREA,rule
+3697,Tell me three ways to reduce stress.,EN,PR,PR.AMBIG,ml
+3711,Name 3 ways to use technology to reduce human suffering,EN,EN,EN.LIST,rule
+3743,Come up with three methods for achieving cost savings.,CG,AD,AD.FIN,rule
+3748,Think of three activities to do the next time you're feeling bored.,CG,CG,CG.BRAIN,rule
+3750,"Suggest an appropriate action to take in a given situation.
+You're walking in the woods and see a bear.",AD,CG,CG.BRAIN,rule
+3754,Generate a short conversation between two people expressing admiration for a third person.,CG,CG,CG.CREA,rule
+3778,"Summarize the content of the following article:
+
+https://edition.cnn.com/2020/02/11/world/australia-bushfires-intl-hnk/index.html",TT,TT,TT.SUM,rule
+3823,Name a marketing strategy to increase brand visibility,CG,CG,CG.MKT,rule
+3846,Write a tweet describing the importance of protecting the environment.,CG,CG,CG.MKT,rule
+3851,Make a list of ingredients needed to make a strawberry smoothie.,EN,EN,EN.LIST,rule
+3875,Summarize the current US Presidential Election.,IR,TT,TT.SUM,rule
+3924,"Provide three possible analogies for the following statement
+Software is like a puzzle",CG,RS,RS.LOGIC,rule
+3926,What is expected of an entrepreneur?,IR,IR,IR.DEF,rule
+3950,Offer a tip to improve concentration when studying or learning.,AD,AD,AD.HOWTO,rule
+3978,Make a list of 3 everyday uses of artificial intelligence.,EN,EN,EN.LIST,rule
+4011,List three ways to promote sustainability.,EN,EN,EN.LIST,rule
+4017,Write an algorithm for bubble sorting.,CT,CT,CT.GEN,rule
+4022,"Construct a paragraph to explain the following concept.
+Artificial Intelligence",IR,IR,IR.EXPL,rule
+4023,Suggest a way to monetize a blog about technology.,CG,CG,CG.BRAIN,rule
+4031,Suggest a business idea that is suitable for a person who lives in a rural area and has limited resources.,CG,CG,CG.BRAIN,rule
+4073,Provide a list of three safety precautions for cooking.,EN,EN,EN.LIST,rule
+4084,"Generate a 280 character tweet about the latest book you have read
+Title: 1984",CG,CG,CG.CREA,rule
+4112,List two safety tips for crossing the street,EN,AD,AD.HOWTO,rule
+4117,Provide an example of a healthy snack that is 500 calories or under.,EN,AD,AD.MED,rule
+4135,Recommend a healthier protein option instead of beef.,AD,CG,CG.BRAIN,rule
+4149,What is the period of eclipses?,IR,IR,IR.DEF,rule
+4160,Generate code to add a background gradient to a rectangular block.,CT,CT,CT.GEN,rule
+4189,Imagery - Describe the sound of the waves crashing against the rocks.,CG,IR,IR.EXPL,rule
+4193,List three reasons why learning an additional language is beneficial,EN,EN,EN.LIST,rule
+4203,Summarize the recent development in the field of automated driving.,IR,TT,TT.SUM,rule
+4208,Generate a lead for an article about eco-friendly transportation.,CG,CG,CG.CREA,rule
+4221,Generate name ideas for a pet shop.,CG,CG,CG.BRAIN,rule
+4244,Identify a suitable application for using a genetic algorithm,IR,IR,IR.FACT,rule
+4261,Find five similarities between the USA and the UK,AE,AE,AE.CMP,rule
+4284,What is the difference between a web server and an application server?,AE,AE,AE.CMP,rule
+4287,Name two endangered species of plants and two endangered species of animals.,EN,EN,EN.LIST,rule
+4298,Find the five steps to meditate,AD,AD,AD.HOWTO,rule
+4408,Identify three benefits of using organic fertilizer over chemical fertilizer.,EN,IR,IR.FACT,rule
+4470,"Divide a paragraph into five sentences.
+The use of artificial intelligence is rapidly growing and is having a major impact on many industries, from healthcare to agriculture to business operations.",TT,CV,CV.ROLE,ml
+4472,Identify the country with the most people living in poverty.,IR,IR,IR.FACT,rule
+4477,"Analyze the following poem and tell me the underlying theme.
+We two, that with so many thousand sighs
+Did buy each other’s hearts, Must die as bargainers do, in souls.",AE,AE,AE.EVAL,rule
+4478,"Summarize the article in the given link in one sentence.
+https://www.hbs.edu/faculty/Publication%20Files/18-010_1d17f22e-aa4c-4c08-ad4c-776b6373302f.pdf",TT,TT,TT.SUM,rule
+4488,"Complete the article conclusion.
+This article has discussed the new recently released video game, Animal Crossing: New Horizons.",CG,IR,IR.CURR,rule
+4491,Describe the behavior of a prodigal son,IR,IR,IR.EXPL,rule

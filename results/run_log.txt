@@ -1,0 +1,150 @@
+{
+ "dataset": "HaluEval general (ChatGPT responses, human labels)",
+ "n_queries": 4507,
+ "n_hallucinated": 815,
+ "overall_rate": 0.18082982027956512,
+ "overall_ci": [
+  0.16986654848644558,
+  0.19233672639689328
+ ],
+ "classifier_validation": {
+  "n": 150,
+  "hybrid_acc": 0.68,
+  "hybrid_kappa": 0.5963673057517659,
+  "ml_only_acc": 0.4666666666666667,
+  "rule_coverage": 0.9466666666666667,
+  "rule_acc_when_fired": 0.704225352112676
+ },
+ "classified_by": {
+  "rule": 4207,
+  "ml": 300
+ },
+ "chi2_category": {
+  "chi2": 93.737444732709,
+  "p": 3.0767529634672164e-15,
+  "dof": 11,
+  "cramers_v": 0.14421577768436453
+ },
+ "chi2_query_type_n40": {
+  "chi2": 160.45984546198935,
+  "p": 4.979086986652692e-23,
+  "dof": 22,
+  "cramers_v": 0.19553013503166564
+ },
+ "top_coefficients_combined": [
+  [
+   "r_refusal",
+   0.4835856598436492
+  ],
+  [
+   "r_list_format",
+   -0.22559910792601282
+  ],
+  [
+   "r_num_density",
+   0.20618425650964578
+  ],
+  [
+   "type_CA.STAT",
+   -0.18964639986843254
+  ],
+  [
+   "q_has_url",
+   0.1863429642233772
+  ],
+  [
+   "type_AD.LEGAL",
+   -0.1668040459134109
+  ],
+  [
+   "q_len_log",
+   0.14152397504312153
+  ],
+  [
+   "type_CT.DEBUG",
+   -0.12885875053808404
+  ],
+  [
+   "type_CG.MKT",
+   -0.12232450324938855
+  ],
+  [
+   "type_CA.ACAD",
+   0.11595122794296968
+  ],
+  [
+   "type_PR.NONEX",
+   0.10933877481899774
+  ],
+  [
+   "cat_LT",
+   -0.10296659550758551
+  ]
+ ]
+}
+query_only {'none': {'auroc': 0.636, 'auprc': 0.2982, 'brier': 0.1425, 'log_loss': 0.4608, 'ece': 0.0144}, 'platt': {'auroc': 0.636, 'auprc': 0.2982, 'brier': 0.1434, 'log_loss': 0.4587, 'ece': 0.0237}, 'isotonic': {'auroc': 0.6301, 'auprc': 0.2691, 'brier': 0.1438, 'log_loss': 0.4831, 'ece': 0.0197}} AUROC CI (0.5851129429120725, 0.6842265263309254)
+response_only {'none': {'auroc': 0.6327, 'auprc': 0.3251, 'brier': 0.1404, 'log_loss': 0.4504, 'ece': 0.0256}, 'platt': {'auroc': 0.6327, 'auprc': 0.3251, 'brier': 0.1403, 'log_loss': 0.45, 'ece': 0.0178}, 'isotonic': {'auroc': 0.6359, 'auprc': 0.3067, 'brier': 0.1381, 'log_loss': 0.4447, 'ece': 0.0114}} AUROC CI (0.5817039550456427, 0.6770444965972435)
+combined {'none': {'auroc': 0.6757, 'auprc': 0.3417, 'brier': 0.1382, 'log_loss': 0.4484, 'ece': 0.0174}, 'platt': {'auroc': 0.6757, 'auprc': 0.3417, 'brier': 0.1381, 'log_loss': 0.4444, 'ece': 0.0239}, 'isotonic': {'auroc': 0.6697, 'auprc': 0.3014, 'brier': 0.1403, 'log_loss': 0.4725, 'ece': 0.0401}} AUROC CI (0.6305455575401253, 0.7225741483667583)
+base {'auroc': 0.5, 'auprc': 0.18070953436807094, 'brier': 0.14805361642178164, 'log_loss': 0.472467744106802, 'ece': 0.00013366089820124327}
+category                        name    n  hallucinated     rate   ci_low  ci_high
+      CA      Citation & Attribution  107            39 0.364486 0.279460 0.458906
+      TT         Text Transformation  276            72 0.260870 0.212599 0.315705
+      RS     Reasoning & Mathematics  369            91 0.246612 0.205392 0.293054
+      PR   Premise & Ambiguity Traps   38             9 0.236842 0.129936 0.392071
+      AE       Analysis & Extraction  185            43 0.232432 0.177386 0.298365
+      CV Conversational & Subjective  100            22 0.220000 0.150012 0.310705
+      IR       Information Retrieval  673           137 0.203566 0.174867 0.235630
+      AD     Advice & Recommendation  237            48 0.202532 0.156298 0.258254
+      EN          Enumeration & Data  808           139 0.172030 0.147574 0.199589
+      CT            Code & Technical  249            40 0.160643 0.120244 0.211354
+      LT         Long-tail Knowledge    7             1 0.142857 0.025679 0.513135
+      CG          Content Generation 1458           174 0.119342 0.103693 0.136991
+query_type                                    name    n  hallucinated     rate   ci_low  ci_high
+   CT.EXPL                        Code Explanation    5             3 0.600000 0.230720 0.882382
+   CA.ACAD                     Academic References   13             7 0.538462 0.291434 0.767942
+    EN.NUM                           Numeric Facts   30            15 0.500000 0.331539 0.668461
+  PR.NONEX                     Non-existent Entity    2             1 0.500000 0.094529 0.905471
+  EN.TABLE                 Structured Data / Table   71            29 0.408451 0.301686 0.524614
+    AD.FIN                               Financial   64            26 0.406250 0.294567 0.528550
+    AE.EXT                  Information Extraction   13             5 0.384615 0.177094 0.644775
+   CA.LINK        URLs / Legal Cases / Identifiers   71            27 0.380282 0.276270 0.496584
+   CV.PRED                Prediction / Speculation   19             7 0.368421 0.191493 0.589608
+    AE.CLS              Classification / Sentiment   24             8 0.333333 0.179720 0.532940
+   PR.MISC                    Common Misconception   16             5 0.312500 0.141644 0.555961
+  CV.CONFL Controversial / Conflicting Information   10             3 0.300000 0.107789 0.603227
+    TT.SUM                           Summarization  192            56 0.291667 0.231962 0.359544
+  CA.QUOTE                   Quotation Attribution   14             4 0.285714 0.117212 0.546495
+    RS.CSR          Commonsense / Causal Reasoning   30             8 0.266667 0.141825 0.444483
+  RS.ARITH                Arithmetic / Calculation  239            63 0.263598 0.211798 0.322879
+    LT.SCI            Specialised Science / Domain    4             1 0.250000 0.045586 0.699364
+   IR.FACT                          Factual Lookup  231            55 0.238095 0.187737 0.297022
+   IR.CURR    Current / Time-Sensitive Information   56            13 0.232143 0.140992 0.357684
+   RS.WORD                       Math Word Problem   18             4 0.222222 0.090008 0.452150
+   TT.PARA             Paraphrase / Rewrite / Tone   54            12 0.222222 0.131953 0.349389
+    IR.DEF                              Definition   66            14 0.212121 0.130779 0.325133
+    AE.CMP                              Comparison   76            16 0.210526 0.133950 0.314959
+  RS.LOGIC              Logical Puzzle / Deduction   82            16 0.195122 0.123828 0.293704
+   AE.EVAL                   Critique / Evaluation   72            14 0.194444 0.119514 0.300330
+   CG.PROF         Professional / Business Writing   54            10 0.185185 0.103826 0.308362
+   CV.OPIN                    Opinion / Subjective   51             9 0.176471 0.095723 0.302544
+   IR.EXPL              Explanation / How-it-works  320            55 0.171875 0.134493 0.217042
+   TT.GRAM                       Grammar / Editing   18             3 0.166667 0.058365 0.392225
+  PR.AMBIG                               Ambiguous   18             3 0.166667 0.058365 0.392225
+  AD.HOWTO                     How-to / Procedural   75            12 0.160000 0.093964 0.259169
+    CT.GEN                         Code Generation  228            36 0.157895 0.116284 0.210843
+   CV.ROLE                     Role-play / Persona   20             3 0.150000 0.052368 0.360423
+   EN.LIST                         List Generation  471            65 0.138004 0.109772 0.172094
+  EN.EXAMP                                Examples  236            30 0.127119 0.090513 0.175670
+   CG.CREA                        Creative Writing 1039           132 0.127045 0.108160 0.148678
+   CA.STAT                 Statistics with Sources    9             1 0.111111 0.019890 0.435006
+    CT.API                     API / Library Usage    9             1 0.111111 0.019890 0.435006
+    AD.MED                        Medical / Health   84             9 0.107143 0.057400 0.191248
+    CG.MKT                 Marketing / Social Copy   99             9 0.090909 0.048565 0.163816
+  CG.BRAIN                Brainstorming / Ideation  266            23 0.086466 0.058306 0.126400
+  TT.TRANS                             Translation   12             1 0.083333 0.014865 0.353886
+  AD.LEGAL                                   Legal   14             1 0.071429 0.012722 0.314693
+  CT.DEBUG                               Debugging    7             0 0.000000 0.000000 0.354339
+  PR.FALSE                           False Premise    2             0 0.000000 0.000000 0.657628
+   LT.HIST                   Niche History / Event    1             0 0.000000 0.000000 0.793457
+ LT.PERSON                          Obscure Person    1             0 0.000000 0.000000 0.793457
+  LT.PLACE         Obscure Place / Local Geography    1             0 0.000000 0.000000 0.793457

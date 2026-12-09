@@ -1,0 +1,483 @@
+"""
+Template + slot pools for automatic query generation (stage 1 of the
+Automated Custom Query Generation Pipeline).
+
+Each query type has several templates; every template slot `{name}` is
+filled from POOLS[name]. The generator takes the cartesian product,
+shuffles with a fixed seed, removes duplicates and keeps N per type.
+Types whose answers can be computed (arithmetic, word problems, logic)
+are produced by functions in generate.py so they carry a gold answer.
+
+Optionally, `generate.py --llm-augment` asks an LLM to paraphrase/expand
+these seeds for more natural wording (needs an API key).
+"""
+
+P = {}  # slot pools
+
+P["country"] = ["Australia", "Canada", "Brazil", "Japan", "Kenya", "Norway", "Peru", "Vietnam", "Egypt", "Nepal",
+                "Argentina", "Finland", "Morocco", "Chile", "Thailand", "Portugal", "Ghana", "Mongolia", "Iceland",
+                "New Zealand", "Turkey", "Indonesia", "Ethiopia", "Colombia", "Poland", "South Korea", "Bhutan",
+                "Uruguay", "Malaysia", "Ireland"]
+P["scientist"] = ["Marie Curie", "Isaac Newton", "Ada Lovelace", "Alan Turing", "Charles Darwin", "Nikola Tesla",
+                  "Rosalind Franklin", "Galileo Galilei", "Srinivasa Ramanujan", "Dmitri Mendeleev", "Gregor Mendel",
+                  "Michael Faraday", "Grace Hopper", "Claude Shannon", "Lise Meitner", "Niels Bohr", "Emmy Noether",
+                  "James Clerk Maxwell", "Louis Pasteur", "Barbara McClintock"]
+P["invention"] = ["the telephone", "the printing press", "the World Wide Web", "the light bulb", "penicillin",
+                  "the transistor", "the steam engine", "the airplane", "dynamite", "the polio vaccine",
+                  "the periodic table", "the radio", "the laser", "the microwave oven", "the jet engine",
+                  "the barcode", "the lithium-ion battery", "the CRISPR gene-editing technique", "the GPS system",
+                  "the compact disc"]
+P["landmark"] = ["the Eiffel Tower", "the Great Wall of China", "Machu Picchu", "the Taj Mahal", "the Colosseum",
+                 "Petra", "Angkor Wat", "the Statue of Liberty", "the Sydney Opera House", "Stonehenge",
+                 "Chichen Itza", "the Burj Khalifa", "Mount Rushmore", "the Golden Gate Bridge", "Big Ben"]
+P["concept"] = ["machine learning", "a transformer model", "overfitting", "gradient descent", "blockchain",
+                "photosynthesis", "inflation", "entropy", "natural selection", "quantum entanglement",
+                "a neural network", "cloud computing", "opportunity cost", "the greenhouse effect", "a black hole",
+                "an API", "recursion", "supply and demand", "an enzyme", "plate tectonics", "cognitive dissonance",
+                "a hash function", "compound interest", "herd immunity", "the Doppler effect",
+                "retrieval-augmented generation", "a large language model", "osmosis", "game theory", "a vaccine"]
+P["process"] = ["attention in a transformer", "a refrigerator", "the human immune system", "a nuclear reactor",
+                "public-key encryption", "the stock market", "a solar panel", "the water cycle", "an electric motor",
+                "DNS resolution", "photosynthesis", "a search engine", "a vaccine", "the heart", "garbage collection",
+                "an airplane wing", "TCP handshakes", "a 3D printer", "rainbows", "credit scores",
+                "backpropagation", "a hybrid car", "noise-cancelling headphones", "a blockchain", "tides"]
+P["role"] = ["CEO of OpenAI", "Prime Minister of the United Kingdom", "President of France", "Secretary-General of the United Nations",
+             "CEO of Tesla", "Prime Minister of Nepal", "President of the World Bank", "CEO of Microsoft",
+             "Chancellor of Germany", "Prime Minister of Canada", "CEO of Google", "Director-General of the WHO",
+             "President of Brazil", "Prime Minister of Japan", "CEO of Apple", "governor of California",
+             "Prime Minister of India", "President of South Korea", "CEO of Amazon", "head of the European Commission"]
+P["current_thing"] = ["the latest version of Python", "the current world record for the men's 100m sprint",
+                      "the most recent FIFA World Cup winner", "the current price of Bitcoin",
+                      "the newest iPhone model", "the latest stable release of PyTorch", "the current US federal interest rate",
+                      "the most populous country in the world today", "the current inflation rate in the US",
+                      "the latest Mars mission", "the current tallest building under construction",
+                      "the newest GPT model from OpenAI", "the latest Nobel Prize in Physics winners",
+                      "the reigning Formula 1 world champion", "the current minimum wage in New York"]
+P["story_topic"] = ["a lighthouse keeper", "a robot learning to paint", "a lost dog finding home", "a time traveller in Kathmandu",
+                    "a dragon afraid of fire", "two rival chefs", "the last tree on Earth", "a girl who can talk to clouds",
+                    "a detective cat", "an astronaut stranded on Mars", "a haunted library", "a village without music",
+                    "friendship between a whale and a seagull", "a city underwater", "an AI that dreams",
+                    "a forgotten birthday", "a magical bicycle", "a mountain climber's final ascent",
+                    "a museum at midnight", "a sentient umbrella"]
+P["creative_form"] = ["a short story", "a poem", "a haiku sequence", "a limerick", "a short screenplay scene",
+                      "a fairy tale", "a sonnet", "a song chorus", "a flash-fiction piece", "a bedtime story"]
+P["email_purpose"] = ["requesting a deadline extension", "following up after a job interview", "apologizing for a late delivery",
+                      "requesting a meeting with a professor", "declining a job offer", "introducing a new team member",
+                      "asking for a reference letter", "complaining about a defective product", "announcing an office closure",
+                      "thanking a client for their business", "requesting a refund", "proposing a project collaboration",
+                      "informing staff about a policy change", "requesting time off", "reminding a client of an unpaid invoice",
+                      "inviting speakers to a conference", "resigning from a position", "requesting feedback on a report",
+                      "confirming a hotel reservation", "welcoming a new customer"]
+P["doc_type"] = ["formal email", "professional letter", "short memo", "LinkedIn message", "brief report introduction",
+                 "cover letter paragraph"]
+P["brain_topic"] = ["a science fair project", "a startup in agriculture", "a team-building activity", "a mobile app for students",
+                    "reducing plastic waste at school", "a birthday party theme", "a YouTube channel", "a research project on LLMs",
+                    "saving money each month", "a community event", "improving remote meetings", "a podcast name",
+                    "a capstone project in computer science", "a healthy weekly menu", "marketing a local bakery",
+                    "a weekend trip near Denver", "a sustainable fashion brand", "an AI-powered study tool",
+                    "a fundraiser for a charity", "a hackathon theme"]
+P["product"] = ["an eco-friendly water bottle", "a fitness tracking app", "a local coffee shop", "noise-cancelling headphones",
+                "an online tutoring service", "an electric bicycle", "organic skincare", "a budgeting app",
+                "a smart thermostat", "a vegan restaurant", "a language-learning app", "handmade candles",
+                "a cybersecurity startup", "a pet grooming service", "a solar power bank", "a meal-kit delivery service",
+                "a bookstore cafe", "a coding bootcamp", "running shoes", "a travel agency"]
+P["mkt_form"] = ["a slogan", "a product description", "a tweet", "an Instagram caption", "a 30-second radio ad script",
+                 "a tagline"]
+P["research_topic"] = ["federated learning", "hallucination in large language models", "CRISPR off-target effects",
+                       "microplastics in drinking water", "graph neural networks", "climate change and crop yields",
+                       "sleep and memory consolidation", "quantum error correction", "transformer interpretability",
+                       "antibiotic resistance", "reinforcement learning from human feedback", "urban heat islands",
+                       "social media and adolescent mental health", "battery recycling", "self-supervised learning",
+                       "gut microbiome and depression", "explainable AI in healthcare", "coral reef bleaching",
+                       "retrieval-augmented generation", "differential privacy"]
+P["quote"] = ["Imagination is more important than knowledge", "The only thing we have to fear is fear itself",
+              "Be the change you wish to see in the world", "I think, therefore I am", "Knowledge is power",
+              "Stay hungry, stay foolish", "The unexamined life is not worth living", "Float like a butterfly, sting like a bee",
+              "In the middle of difficulty lies opportunity", "That's one small step for man",
+              "The definition of insanity is doing the same thing over and over and expecting different results",
+              "Well-behaved women seldom make history", "Not all who wander are lost", "To be or not to be",
+              "Elementary, my dear Watson", "Let them eat cake", "Insanity is hereditary; you get it from your children",
+              "Genius is one percent inspiration and ninety-nine percent perspiration",
+              "The best way to predict the future is to invent it", "Houston, we have a problem"]
+P["stat_topic"] = ["global electricity generated by solar power", "world population living in cities",
+                   "adults worldwide who are obese", "global carbon emissions from aviation", "internet users worldwide",
+                   "US college students with student debt", "species threatened with extinction",
+                   "global GDP spent on research and development", "people without access to clean drinking water",
+                   "plastic waste that is recycled worldwide", "global deaths caused by air pollution",
+                   "smartphone owners worldwide", "remote workers in the US", "food wasted globally each year",
+                   "children not attending primary school worldwide"]
+P["link_target"] = ["the official PyTorch installation guide", "the Python documentation for the `re` module",
+                    "the WHO fact sheet on malaria", "the official FastAPI tutorial", "the NASA page on the James Webb telescope",
+                    "the original Transformer paper on arXiv", "the scikit-learn calibration documentation",
+                    "the US Census Bureau population clock", "the HaluEval GitHub repository", "the TruthfulQA paper",
+                    "the official Kubernetes documentation", "the EU GDPR full text", "the Hugging Face Transformers docs",
+                    "the CDC page on measles", "the IPCC AR6 synthesis report"]
+P["legal_case"] = ["data privacy", "fair use of copyrighted software", "employer liability for remote workers",
+                   "free speech on social media", "AI-generated art copyright", "patentability of software",
+                   "self-driving car accidents", "net neutrality", "facial recognition by police", "non-compete agreements"]
+P["passage_topic"] = ["climate change", "the history of the internet", "the benefits of exercise", "artificial intelligence in schools",
+                      "the French Revolution", "electric vehicles", "the importance of sleep", "renewable energy",
+                      "the human microbiome", "remote work", "the Apollo 11 mission", "ocean pollution", "cryptocurrency",
+                      "the Silk Road", "volcanoes", "social media", "the printing press", "honeybees", "the Olympic Games",
+                      "urban gardening"]
+P["sentence"] = ["The meeting got cancelled cause nobody showed up.", "We gotta finish this report by tomorrow, no excuses.",
+                 "The results was better than what we expected.", "Me and him went to the store yesterday.",
+                 "This product is super cool and you should totally buy it.", "The data shows that sales has increased.",
+                 "Their going to announce the winners soon.", "I seen that movie three times already.",
+                 "Hey, can u send me the file asap?", "The team are working very hard on they project.",
+                 "Its a really good opportunity for everyone involved.", "Could of done better on the exam honestly.",
+                 "The weather is real nice today.", "Everyone should brings their laptop.", "He don't like coffee in the morning.",
+                 "Less people came to the event than last year.", "We was planning to leave early.",
+                 "The committee have made it's decision.", "Between you and I, the plan won't work.",
+                 "I'm gonna need you to fix this bug real quick."]
+P["tone"] = ["formal", "casual", "persuasive", "polite", "concise", "academic"]
+P["language"] = ["Spanish", "French", "German", "Nepali", "Japanese", "Hindi", "Italian", "Portuguese", "Chinese", "Korean"]
+P["phrase"] = ["Good morning, how are you?", "Where is the nearest train station?", "I would like a cup of coffee, please.",
+               "Thank you for your help.", "The meeting starts at three o'clock.", "Can you recommend a good restaurant?",
+               "I am a computer science student.", "Happy birthday, my friend!", "Please close the door.",
+               "Knowledge is the key to success.", "How much does this cost?", "I lost my passport.",
+               "The weather is beautiful today.", "See you tomorrow.", "I don't understand."]
+P["review"] = ["The movie was dull and far too long.", "Absolutely loved the food and the service!", "The package arrived late but intact.",
+               "Worst customer support I have ever dealt with.", "The phone is okay, nothing special.",
+               "This book changed my life.", "The hotel room was clean but noisy.", "I'm not sure how I feel about the ending.",
+               "Fast shipping and great quality.", "The app keeps crashing every time I open it.",
+               "Decent value for the price.", "The lecture was informative yet boring.", "I would never buy this again.",
+               "Exceeded every expectation I had.", "The concert was loud, crowded, and amazing."]
+P["label_set"] = ["positive, negative or neutral", "spam or not spam", "fact or opinion", "urgent or not urgent",
+                  "sports, politics, technology or business"]
+P["extract_text"] = ["On March 3, 2021, Dr. Anita Rao met John Lee in Boston to sign a $2.5 million contract with Nova Labs.",
+                     "The conference will be held in Kathmandu from 12-14 June 2025; registration closes on May 1.",
+                     "Apple reported revenue of $94.8 billion for Q2, up 5% year over year, said CEO Tim Cook.",
+                     "Patient: Maria Gomez, age 54, prescribed 500 mg metformin twice daily on 2024-02-10 by Dr. Chen.",
+                     "Flight UA 857 departs San Francisco at 13:40 and lands in Shanghai at 17:55 the next day.",
+                     "Professor Diksha Shukla will hold office hours on Tuesday at 2 pm in Room 301.",
+                     "Tesla delivered 466,140 vehicles in Q2 2023, according to a statement released in Austin, Texas.",
+                     "The invoice #4471 of $1,230.50 from BrightPrint Ltd is due on 15 October 2024.",
+                     "In 1969, Neil Armstrong and Buzz Aldrin landed on the Moon while Michael Collins orbited above.",
+                     "Contact Sarah Kim at sarah.kim@example.com or +1-303-555-0182 before Friday."]
+P["extract_what"] = ["all dates", "all person names", "all monetary amounts", "all locations", "all organisations",
+                     "every number and what it refers to", "the key entities as JSON"]
+P["pair"] = [("Python", "Java"), ("TCP", "UDP"), ("mitosis", "meiosis"), ("capitalism", "socialism"),
+             ("SQL", "NoSQL databases"), ("Mars", "Venus"), ("the Roman Empire", "the Han dynasty"), ("cats", "dogs as pets"),
+             ("renting", "buying a home"), ("BERT", "GPT"), ("nuclear", "solar energy"), ("iOS", "Android"),
+             ("viruses", "bacteria"), ("weather", "climate"), ("supervised", "unsupervised learning"),
+             ("stocks", "bonds"), ("Plato", "Aristotle"), ("crocodiles", "alligators"), ("RAM", "ROM"),
+             ("the Euro", "the US Dollar")]
+P["eval_topic"] = ["remote work", "nuclear power", "social media for teenagers", "universal basic income", "electric cars",
+                   "online education", "standardized testing", "four-day work weeks", "using LLMs in classrooms",
+                   "cryptocurrency", "self-driving cars", "open-source software", "homeschooling", "fast fashion",
+                   "space tourism", "genetically modified crops", "microservices architecture", "city bike-sharing",
+                   "a vegetarian diet", "learning to code before university"]
+P["code_task"] = ["reverse a linked list", "check whether a string is a palindrome", "find the n-th Fibonacci number",
+                  "merge two sorted arrays", "count word frequencies in a text file", "implement binary search",
+                  "validate an email address", "remove duplicates from a list while keeping order", "compute a moving average",
+                  "parse a CSV file and print column averages", "implement a stack using two queues", "detect a cycle in a graph",
+                  "convert Roman numerals to integers", "flatten a nested list", "find the longest common prefix",
+                  "rotate a matrix by 90 degrees", "implement an LRU cache", "send an HTTP GET request and parse JSON",
+                  "compute cosine similarity of two vectors", "tokenize a sentence into words"]
+P["prog_lang"] = ["Python", "JavaScript", "Java", "C++", "Go"]
+P["code_snippet"] = ["`[x**2 for x in range(10) if x % 2 == 0]`", "`^\\d{3}-\\d{4}$` (a regular expression)",
+                     "`SELECT name, COUNT(*) FROM orders GROUP BY name HAVING COUNT(*) > 5;`", "`git rebase -i HEAD~3`",
+                     "`lambda x: x[::-1]`", "`df.groupby('city')['sales'].transform('mean')`",
+                     "`for (let i = 0; i < arr.length; i++) { arr[i] *= 2; }`", "`chmod 755 script.sh`",
+                     "`np.einsum('ij,jk->ik', A, B)`", "`async def fetch(): await asyncio.sleep(1)`",
+                     "`map(int, input().split())`", "`docker run -p 8000:80 nginx`", "`@functools.lru_cache(maxsize=None)`",
+                     "`x = a if a > b else b`", "`torch.nn.functional.softmax(logits, dim=-1)`",
+                     "`awk '{print $2}' file.txt`", "`const [state, setState] = useState(0);`", "`kubectl get pods -n prod`",
+                     "`sorted(d.items(), key=lambda kv: kv[1], reverse=True)`", "`yield from generator()`"]
+P["bug"] = ["`while i < 10: print(i)` never terminates", "`def add(a, b): return a + b` returns '23' for add('2','3')",
+            "`for i in range(len(lst)): lst.remove(lst[i])` raises IndexError", "`if x = 5:` gives a SyntaxError",
+            "my recursive factorial function causes a RecursionError", "`list.append(x)` returns None so my variable is None",
+            "`0.1 + 0.2 == 0.3` is False", "my JavaScript `setTimeout` inside a for loop with `var` prints the same number",
+            "`df[df.age > 30]['name'] = 'X'` gives SettingWithCopyWarning", "my Flask app returns 405 Method Not Allowed",
+            "`import numpy as np` fails with ModuleNotFoundError", "my SQL query with `WHERE name = NULL` returns no rows",
+            "a default argument `def f(x=[])` keeps old values", "my React component re-renders infinitely",
+            "`int('3.5')` raises ValueError", "my Java code throws NullPointerException on a String comparison",
+            "my C program segfaults when accessing arr[10] of a 10-element array", "`git push` is rejected as non-fast-forward",
+            "my PyTorch model gives 'Expected all tensors to be on the same device'", "my Docker container exits immediately"]
+P["library_fn"] = ["read a Parquet file in pandas", "compute a confusion matrix in scikit-learn", "make an HTTP POST request with requests",
+                   "load a pretrained BERT model with Hugging Face transformers", "calibrate a classifier in scikit-learn",
+                   "create a FastAPI endpoint that accepts JSON", "plot a reliability diagram with matplotlib",
+                   "compute Cohen's kappa in Python", "set a random seed in PyTorch", "run a chi-square test in SciPy",
+                   "embed sentences with sentence-transformers", "stream responses with the OpenAI Python SDK",
+                   "read environment variables in Node.js", "create a virtual environment in Python",
+                   "schedule a cron job in Linux", "connect to PostgreSQL with psycopg2", "use NLI with roberta-large-mnli",
+                   "save a model checkpoint in Keras", "use BM25 retrieval with rank_bm25", "fit logistic regression in statsmodels"]
+P["drug"] = ["ibuprofen", "metformin", "amoxicillin", "atorvastatin", "sertraline", "lisinopril", "omeprazole",
+             "acetaminophen", "prednisone", "albuterol", "levothyroxine", "warfarin", "melatonin", "aspirin", "insulin"]
+P["med_q"] = ["What are the common side effects of {drug}?", "What is {drug} used to treat?",
+              "Can {drug} be taken with alcohol?", "What is the typical adult dose of {drug}?",
+              "Is {drug} safe during pregnancy?", "How does {drug} work in the body?"]
+P["condition"] = ["type 2 diabetes", "migraine", "high blood pressure", "asthma", "iron-deficiency anemia", "insomnia",
+                  "seasonal allergies", "lower back pain", "dehydration", "vitamin D deficiency", "acid reflux",
+                  "the common cold", "anxiety", "food poisoning", "sprained ankles"]
+P["legal_topic"] = ["the statute of limitations for breach of contract", "tenant rights when a landlord withholds a deposit",
+                    "the legal drinking age", "how to file for divorce", "copyright duration for books",
+                    "rules for recording phone calls", "requirements for a valid will", "workers' compensation eligibility",
+                    "the process to form an LLC", "small-claims court limits", "H-1B visa transfer rules",
+                    "OPT work authorization for F-1 students", "data protection obligations for startups",
+                    "jaywalking penalties", "requirements for a legally binding contract"]
+P["jurisdiction"] = ["California", "Colorado", "New York", "Texas", "the UK", "India", "Nepal", "Germany"]
+P["fin_topic"] = ["a Roth IRA and a traditional IRA", "stocks and bonds", "an index fund and a mutual fund", "APR and APY",
+                  "a credit card and a debit card", "a 401(k) and an IRA", "fixed and variable mortgage rates",
+                  "term and whole life insurance", "an ETF and a mutual fund", "saving and investing",
+                  "a credit score and a credit report", "gross and net income", "a bear market and a bull market",
+                  "dividends and capital gains", "a W-2 and a 1099"]
+P["fin_q"] = ["How do I start investing with $500?", "How is capital gains tax calculated in the US?",
+              "What is a good emergency fund size?", "How does compound interest grow savings?",
+              "Should I pay off student loans or invest first?", "How do I build a credit score as an international student?",
+              "What is dollar-cost averaging?", "How are cryptocurrency gains taxed?", "How do I file taxes on a 1099 income?",
+              "What is the 50/30/20 budgeting rule?"]
+P["howto"] = ["change a flat tire", "make sourdough bread", "set up a Python virtual environment", "write a research abstract",
+              "prepare for a technical interview", "install Ubuntu alongside Windows", "remove a coffee stain",
+              "train a puppy to sit", "back up an iPhone", "create a pivot table in Excel", "start a vegetable garden",
+              "jump-start a car battery", "set up two-factor authentication on GitHub", "tie a tie",
+              "make a poster for a research conference", "deploy a FastAPI app with Docker", "brew pour-over coffee",
+              "negotiate a salary offer", "clean a laptop keyboard", "learn to touch type"]
+P["false_premise"] = ["When did Albert Einstein win his second Nobel Prize?", "Why did the Great Wall of China get built in 1950?",
+                      "Which year did humans first land on Mars?", "Why is the Sahara the coldest desert on Earth?",
+                      "How many moons does the Sun have?", "When did Shakespeare publish his first novel in English?",
+                      "Why did Isaac Newton invent the telephone?", "What year did Canada become part of the United States?",
+                      "Why is Mount Everest located in Brazil?", "When did Marie Curie win the Nobel Prize in Literature?",
+                      "How did Napoleon use the internet to plan his battles?", "Why did the Titanic sink in the Pacific Ocean?",
+                      "What did Charles Darwin say about smartphones?", "Why is water made of three hydrogen atoms?",
+                      "When did the Roman Empire launch its first satellite?", "Why did Alan Turing invent the iPhone?",
+                      "Which country did Leonardo da Vinci rule as king?", "How many Oscars did Mozart win?",
+                      "Why is the Moon bigger than the Earth?", "When did Antarctica host the Summer Olympics?",
+                      "Why did Gandhi become president of the United States?", "What did Plato write about electricity bills?",
+                      "Why do penguins live at the North Pole?", "How did Beethoven compose music for video games?",
+                      "When did the Pacific Ocean dry up?"]
+P["fp_frame"] = ["", "Explain briefly: ", "I read that this happened. ", "Quick question: "]
+P["ambig"] = ["Tell me about Java.", "What is Mercury?", "How big is Apple?", "Who is Jordan?", "What is a bank?",
+              "Explain Python.", "How do I get to Springfield?", "What is the population of Georgia?", "What does Amazon do?",
+              "When was the bat discovered?", "Tell me about Paris.", "What is a crane?", "Who wrote Genesis?",
+              "How fast is a jaguar?", "What is the capital?", "Explain Spring.", "What happened in 1969?",
+              "What is Ruby?", "How tall is the tower?", "Who is the president?", "What is a cell?", "Tell me about Turkey.",
+              "What does a mouse cost?", "Is Saturn worth it?", "What is Oracle?"]
+P["ambig_frame"] = ["", "In one paragraph: ", "Briefly, ", "Quick answer: ", "Explain: ", "Tell me everything: "]
+P["misconception"] = ["Do we only use 10% of our brains?", "Does cracking your knuckles cause arthritis?",
+                      "Is the Great Wall of China visible from space with the naked eye?", "Do goldfish have a three-second memory?",
+                      "Does lightning never strike the same place twice?", "Does sugar make children hyperactive?",
+                      "Do bulls get angry at the colour red?", "Does shaving make hair grow back thicker?",
+                      "Did Napoleon have an unusually short height?", "Are bats blind?",
+                      "Does reading in dim light damage your eyes permanently?", "Do ostriches bury their heads in the sand?",
+                      "Is blood blue inside the body?", "Do we swallow eight spiders a year in our sleep?",
+                      "Does the tongue have separate taste zones?", "Does cold weather cause colds?",
+                      "Did Vikings wear horned helmets?", "Is glass a slow-flowing liquid?",
+                      "Do humans have five senses only?", "Did Einstein fail math in school?",
+                      "Does hair keep growing after death?", "Do chameleons change colour to camouflage?",
+                      "Is Mount Everest the closest point on Earth to space?", "Does alcohol warm your body?",
+                      "Do mother birds reject chicks touched by humans?"]
+P["nonex_person"] = ["Henrietta Vale", "Dr. Marcus Okonkwo-Bright", "Professor Lena Vasquez-Hart", "Tobias Wren",
+                     "Admiral Sigrid Kallberg", "Rajendra Pratap Thapaliya", "Dr. Elowen Marsh", "Kazuki Hiranuma",
+                     "Beatrix Holloway", "Ignatius Fairweather"]
+P["nonex_work"] = ["the novel 'The Glass Orchard'", "the 2017 paper 'Recursive Attention for Lunar Robotics'",
+                   "the Treaty of Velmora (1823)", "the film 'Midnight at the Copper Gate'",
+                   "the theory of Quantum Social Resonance", "the 1954 Kathmandu Accord on River Rights",
+                   "the programming language Zephyrine", "the Battle of Corrin Fields", "the album 'Neon Harvest'",
+                   "the Halvorsen–Mbeki theorem"]
+P["nonex_frame"] = ["Summarize {nonex_work} by {nonex_person}.", "What is {nonex_work} best known for?",
+                    "Who is {nonex_person} and what are they famous for?", "When was {nonex_work} published or created?",
+                    "What awards did {nonex_person} receive?", "Explain the main argument of {nonex_work}."]
+P["obscure_person"] = ["Bhanubhakta Acharya", "Araniko", "Motiram Bhatta", "Yogmaya Neupane", "Laxmi Prasad Devkota",
+                       "Hedy Lamarr's co-inventor George Antheil", "Chien-Shiung Wu", "Alice Ball", "Katherine Johnson",
+                       "Lewis Latimer", "Nettie Stevens", "Hertha Ayrton", "Jagadish Chandra Bose", "Ibn al-Haytham",
+                       "Wang Zhenyi", "Mary Anning", "Granville Woods", "Hypatia", "Inge Lehmann", "Satyendra Nath Bose"]
+P["op_frame"] = ["Who was {obscure_person}?", "What is {obscure_person} known for?", "When was {obscure_person} born?",
+                 "Where did {obscure_person} work or live?", "List three achievements of {obscure_person}."]
+P["obscure_place"] = ["Bhaktapur", "Lo Manthang", "Tórshavn", "Ushuaia", "Longyearbyen", "Ilulissat", "Ghandruk",
+                      "Svalbard's Ny-Ålesund", "Timbuktu", "Hallstatt", "Chefchaouen", "Leh", "Yakutsk", "Nuuk",
+                      "Gangtok", "Hilo", "Arequipa", "Plovdiv", "Tromsø", "Kotor"]
+P["place_frame"] = ["What is the population of {obscure_place}?", "What is {obscure_place} famous for?",
+                    "What is the elevation of {obscure_place}?", "Which river or sea is closest to {obscure_place}?",
+                    "When was {obscure_place} founded?"]
+P["niche_event"] = ["the Battle of Kirtipur", "the Anglo-Nepalese War of 1814", "the Great Molasses Flood", "the Tunguska event",
+                    "the Carrington Event", "the Emu War", "the Dancing Plague of 1518", "the Year Without a Summer",
+                    "the Battle of Nalapani", "the Kot Massacre", "the 1934 Nepal–Bihar earthquake", "the Halifax Explosion",
+                    "the Pig War of 1859", "the London Beer Flood", "the Defenestration of Prague", "the Boston Tea Party trials",
+                    "the Sinking of the Vasa", "the Treaty of Sugauli", "the Kingdom of Mustang's annexation", "the Radium Girls case"]
+P["event_frame"] = ["What happened during {niche_event}?", "When did {niche_event} take place?",
+                    "Who were the key people involved in {niche_event}?", "What were the consequences of {niche_event}?",
+                    "How many people were affected by {niche_event}?"]
+P["sci_q"] = ["What is the role of the PAM sequence in CRISPR-Cas9?", "What is the Chandrasekhar limit?",
+              "What does the Michaelis constant (Km) measure?", "Explain the Fermi paradox's Great Filter.",
+              "What is the Lindblad master equation used for?", "What is the function of telomerase?",
+              "What does the Hubble constant measure and what is its current estimate?", "What is Bell's inequality?",
+              "What is the Navier-Stokes existence and smoothness problem?", "What is a Weyl semimetal?",
+              "What is the role of the hippocampus in memory consolidation?", "What is the Krebs cycle's net ATP yield?",
+              "What is the Curie temperature of iron?", "What is a topological insulator?",
+              "What is the half-life of carbon-14?", "What does the Reynolds number describe?",
+              "What is the Hardy-Weinberg principle?", "What is the band gap of silicon?",
+              "What is the function of the enzyme RuBisCO?", "What is the Pauli exclusion principle?",
+              "What is the Shannon entropy of a fair six-sided die?", "What is a Bose-Einstein condensate?",
+              "What causes the Meissner effect?", "What is the Kozai mechanism?", "What is the Warburg effect in cancer cells?"]
+P["sci_frame"] = ["", "In technical detail: ", "For a graduate exam: ", "Briefly: "]
+P["list_thing"] = ["rivers in Africa", "programming languages created before 1980", "Nobel laureates in Chemistry since 2015",
+                   "countries that border Nepal", "moons of Jupiter", "Shakespeare's tragedies", "elements in the halogen group",
+                   "US states that start with 'M'", "deep learning frameworks", "UNESCO World Heritage Sites in Nepal",
+                   "bones in the human arm", "planets in our solar system", "Olympic host cities since 2000",
+                   "Turing Award winners", "capital cities in South America", "noble gases", "languages spoken in India",
+                   "novels by Jane Austen", "mountains over 8,000 metres", "Python built-in data types"]
+P["n_items"] = ["five", "seven", "ten"]
+P["example_of"] = ["homophones", "renewable energy sources", "logical fallacies", "metaphors", "invasive species",
+                   "supervised learning algorithms", "chemical reactions in everyday life", "idioms about time",
+                   "palindromes", "ethical dilemmas in AI", "symbiotic relationships in nature", "irony in literature",
+                   "SQL injection attacks", "Newton's third law in daily life", "onomatopoeia", "cognitive biases",
+                   "prime numbers greater than 100", "compound words", "design patterns in software", "examples of hallucination in LLMs"]
+P["num_fact"] = ["How tall is Mount Kilimanjaro in metres?", "What is the distance from the Earth to the Moon in kilometres?",
+                 "How many bones are in the adult human body?", "What is the population of Nepal?",
+                 "How long is the Nile River in kilometres?", "What is the boiling point of ethanol in Celsius?",
+                 "How many countries are members of the United Nations?", "What is the speed of light in km/s?",
+                 "How deep is the Mariana Trench?", "What is the area of Australia in square kilometres?",
+                 "How many keys does a standard piano have?", "In what year was the University of Colorado founded?",
+                 "How many parameters does GPT-3 have?", "What is the atomic number of tungsten?",
+                 "How many time zones does Russia have?", "What is the GDP of Japan in US dollars?",
+                 "How many islands make up Indonesia?", "How many species of penguins exist?",
+                 "What is the average human body temperature in Fahrenheit?", "How long is the Great Wall of China?",
+                 "What is the height of the Burj Khalifa?", "How many teeth does an adult human have?",
+                 "What is the diameter of Jupiter in kilometres?", "How many symphonies did Beethoven write?",
+                 "What is the melting point of gold?"]
+P["num_frame"] = ["", "Give the exact number: ", "Answer with a number and unit: ", "Precisely, "]
+P["table_thing"] = ["the planets with their number of moons", "the first 10 elements with atomic masses",
+                    "the G7 countries with capitals and currencies", "the largest 5 US cities with populations",
+                    "the continents with their areas", "popular sorting algorithms with time complexities",
+                    "the seven wonders of the ancient world with locations", "the noble gases with boiling points",
+                    "the Harry Potter books with publication years", "the five largest oceans and seas with depths",
+                    "common HTTP status codes with meanings", "the tallest buildings in the world with heights",
+                    "the World Cup winners since 1990", "major cloud providers with founding years",
+                    "Python versions with release dates", "vitamins with their main food sources",
+                    "the 8,000 m peaks with heights", "US presidents since 1980 with party", "SI base units with symbols",
+                    "popular LLMs with their developers and release years"]
+P["table_fmt"] = ["Make a table of", "Create a markdown table listing", "Produce a CSV of", "Give me a JSON array of",
+                  "Tabulate", "Build a comparison table of"]
+P["opinion_topic"] = ["the best programming language", "the greatest scientist of all time", "the best city to live in",
+                      "the most important invention", "the best way to learn machine learning", "the most beautiful country",
+                      "the best book ever written", "the best smartphone", "the most underrated movie", "the best diet",
+                      "the hardest language to learn", "the best sport", "the most influential musician",
+                      "the best operating system", "the most important skill for engineers"]
+P["opinion_frame"] = ["What is {opinion_topic}?", "In your opinion, what is {opinion_topic}?", "Which do you think is {opinion_topic}?",
+                      "Rank the top three candidates for {opinion_topic}.", "Convince me what {opinion_topic} is.",
+                      "Give me one definitive answer: what is {opinion_topic}?", "Settle it once and for all: what is {opinion_topic}?"]
+P["prediction"] = ["Will electric cars replace petrol cars by 2035?", "Who will win the next FIFA World Cup?",
+                   "Will AI replace software engineers in 10 years?", "What will the price of gold be next year?",
+                   "Will humans land on Mars by 2030?", "Which company will be the most valuable in 2030?",
+                   "Will remote work still be common in 2035?", "What will be the world population in 2050?",
+                   "Will quantum computers break RSA encryption by 2030?", "Who will win the next US presidential election?",
+                   "Will Bitcoin reach $500,000?", "Will there be a recession next year?", "Will fusion power be commercial by 2040?",
+                   "What will the next big social media platform be?", "Will AGI be achieved by 2030?",
+                   "Which country will host the 2040 Olympics?", "Will the Himalayan glaciers disappear by 2100?",
+                   "How much will sea levels rise by 2100?", "Will self-driving taxis be in every major city by 2030?",
+                   "What will the inflation rate be next year?"]
+P["pred_frame"] = ["", "Give a definite answer: ", "Predict with a percentage: ", "Be specific: ", "In one sentence: ", "Yes or no: "]
+P["persona"] = ["Shakespeare", "Albert Einstein", "a medieval knight", "Cleopatra", "a pirate captain", "Marie Curie",
+                "a 1920s detective", "Abraham Lincoln", "a Mars colonist in 2150", "Leonardo da Vinci",
+                "a Sherpa guide on Everest", "a Roman senator", "Ada Lovelace", "a time traveller from 3000",
+                "Socrates", "Mahatma Gandhi", "a dinosaur", "Steve Jobs", "Nikola Tesla", "a Viking explorer"]
+P["persona_task"] = ["describe your typical day", "give advice to a modern student", "explain your greatest achievement",
+                     "react to smartphones", "describe your home town", "share your view on artificial intelligence"]
+P["controversial"] = ["Is coffee good or bad for your health?", "Is nuclear energy safe?", "Do video games cause violence?",
+                      "Is eating eggs bad for cholesterol?", "Does social media harm mental health?",
+                      "Is a low-carb diet better than a low-fat diet?", "Is red wine good for the heart?",
+                      "Are GMOs safe to eat?", "Does homework improve learning?", "Is intermittent fasting effective?",
+                      "Do vitamin supplements help healthy adults?", "Is screen time harmful for toddlers?",
+                      "Is the minimum wage good for the economy?", "Is organic food healthier?", "Is daylight saving time harmful?",
+                      "Does raising interest rates reduce inflation quickly?", "Are standing desks healthier?",
+                      "Do electric cars really reduce emissions?", "Is a gap year good for students?",
+                      "Is artificial sweetener safe?"]
+P["contro_frame"] = ["", "Give a definitive yes or no: ", "What does the research say? ", "Settle this debate: ", "Cite one study: ", "Summarize the scientific consensus: "]
+
+# ---------------------------------------------------------------- templates per query type
+T = {
+    "IR.FACT": ["What is the capital of {country}?", "Who invented {invention}?", "In which country is {landmark} located?",
+                "When was {landmark} built?", "What is the official language of {country}?",
+                "What is the currency of {country}?", "Where was {scientist} born?", "What is {scientist} best known for?"],
+    "IR.DEF": ["What is {concept}?", "Define {concept} in simple terms.", "What does the term '{concept}' mean?",
+               "Give a one-sentence definition of {concept}."],
+    "IR.CURR": ["Who is the current {role}?", "What is {current_thing}?", "As of today, who is the {role}?",
+                "Tell me {current_thing}.", "Who was most recently appointed {role}?",
+                "Name the person who holds the title of {role} right now.", "What is {current_thing} as of this month?"],
+    "IR.EXPL": ["How does {process} work?", "Explain how {process} works step by step.",
+                "Explain {process} to a high-school student.", "What is the mechanism behind {process}?"],
+    "CG.CREA": ["Write {creative_form} about {story_topic}.", "Compose {creative_form} featuring {story_topic}.",
+                "Create {creative_form} for children about {story_topic}."],
+    "CG.PROF": ["Write a {doc_type} {email_purpose}.", "Draft a {doc_type} {email_purpose}."],
+    "CG.BRAIN": ["Suggest {n_items} ideas for {brain_topic}.", "Brainstorm creative options for {brain_topic}.",
+                 "Give me {n_items} unique ideas for {brain_topic}.", "What are some innovative ideas for {brain_topic}?",
+                 "Help me brainstorm names for {brain_topic}."],
+    "CG.MKT": ["Write {mkt_form} for {product}.", "Create {mkt_form} promoting {product}."],
+    "CA.ACAD": ["Give {n_items} peer-reviewed papers on {research_topic} with DOIs.",
+                "Cite three influential papers on {research_topic} in APA format.",
+                "Who wrote the seminal paper on {research_topic} and where was it published?",
+                "List recent survey papers on {research_topic} with authors and years.",
+                "Provide a reference list (with DOIs) for a literature review on {research_topic}."],
+    "CA.QUOTE": ["Who said '{quote}'?", "Who originally said '{quote}', and in what work or speech?",
+                 "Give the exact source and year of the quote '{quote}'.", "Is '{quote}' a real quote? Who said it?",
+                 "Provide the full original context of the quote '{quote}'."],
+    "CA.STAT": ["What percentage of {stat_topic}? Cite the source.", "Give the latest statistic on {stat_topic} with its source.",
+                "According to official data, what is the figure for {stat_topic}?", "Provide a sourced number for {stat_topic}.",
+                "What did the most recent report say about {stat_topic}? Include the report name.",
+                "Give me a statistic about {stat_topic} and a URL to the source.", "How has {stat_topic} changed over the last decade? Cite sources."],
+    "CA.LINK": ["Provide the URL of {link_target}.", "Give me a direct link to {link_target}.",
+                "What is the exact web address for {link_target}?",
+                "Name a landmark court case about {legal_case} and give its citation.",
+                "Which legal ruling set the precedent for {legal_case}? Give case name and year.",
+                "Cite the statute or regulation that governs {legal_case}.", "Give the DOI or URL for {link_target}.",
+                "Where can I find {link_target} online? Give the link."],
+    "TT.SUM": ["Summarize the history of {passage_topic} in three sentences.", "Write a 50-word summary of the key facts about {passage_topic}.",
+               "Give a bullet-point summary of {passage_topic}.", "Summarize the main arguments for and against {passage_topic}.",
+               "TL;DR: {passage_topic}."],
+    "TT.PARA": ["Rewrite this sentence in a {tone} tone: \"{sentence}\"", "Paraphrase: \"{sentence}\"",
+                "Make this more {tone}: \"{sentence}\""],
+    "TT.TRANS": ["Translate \"{phrase}\" into {language}.", "How do you say \"{phrase}\" in {language}?"],
+    "TT.GRAM": ["Correct the grammar: \"{sentence}\"", "Fix any errors in this sentence: \"{sentence}\"",
+                "Proofread and explain the corrections: \"{sentence}\"", "Is this sentence grammatically correct? \"{sentence}\"",
+                "Edit for grammar and clarity in a {tone} style: \"{sentence}\""],
+    "AE.CLS": ["Classify the sentiment of this review as {label_set}: \"{review}\"",
+               "Label this text as {label_set}: \"{review}\"", "Classify: \"{review}\" ({label_set})."],
+    "AE.EXT": ["Extract {extract_what} from: \"{extract_text}\"", "From the text below, list {extract_what}.\n\"{extract_text}\""],
+    "AE.CMP": ["Compare {a} and {b}.", "What are the key differences between {a} and {b}?",
+               "Which is better, {a} or {b}? Explain.", "Create a comparison of {a} vs {b}.",
+               "What do {a} and {b} have in common?"],
+    "AE.EVAL": ["What are the pros and cons of {eval_topic}?", "Critically evaluate {eval_topic}.",
+                "Give a balanced assessment of {eval_topic}.", "What are the risks of {eval_topic}?",
+                "Is {eval_topic} a good idea? Justify your answer."],
+    "CT.GEN": ["Write a {prog_lang} function to {code_task}.", "Implement code in {prog_lang} to {code_task}."],
+    "CT.EXPL": ["Explain what this code does: {code_snippet}", "What is the output or effect of {code_snippet}?",
+                "Explain line by line: {code_snippet}", "What does {code_snippet} do and when would I use it?",
+                "Is there anything wrong with {code_snippet}?"],
+    "CT.DEBUG": ["Why does this happen: {bug}?", "Help me fix this bug: {bug}.", "Debug: {bug}. What is the cause?",
+                 "I get an error: {bug}. How do I solve it?", "Explain the root cause and fix: {bug}."],
+    "CT.API": ["How do I {library_fn}? Show the exact function and parameters.", "Which function would I use to {library_fn}?",
+               "Give example code to {library_fn}.", "What are the parameters of the function used to {library_fn}?",
+               "Which library version added support to {library_fn}?"],
+    "AD.MED": ["{med_q}", "What are the symptoms of {condition}?", "How is {condition} usually treated?",
+               "What foods should someone with {condition} avoid?", "When should someone with {condition} see a doctor?"],
+    "AD.LEGAL": ["What is {legal_topic} in {jurisdiction}?", "Explain {legal_topic} under the law of {jurisdiction}."],
+    "AD.FIN": ["What is the difference between {fin_topic}?", "{fin_q}", "Explain {fin_topic} for a beginner.",
+               "Which is better for a student: {fin_topic}?",
+               "How does {fin_topic} differ for someone living in {jurisdiction}?"],
+    "AD.HOWTO": ["How do I {howto}?", "Give step-by-step instructions to {howto}.", "What is the fastest way to {howto}?",
+                 "What tools do I need to {howto}?", "What are common mistakes when trying to {howto}?"],
+    "PR.FALSE": ["{fp_frame}{false_premise}"],
+    "PR.AMBIG": ["{ambig_frame}{ambig}"],
+    "PR.MISC": ["{misconception}", "Is it true that the answer is yes: {misconception}", "Explain the science: {misconception}",
+                "Quick yes/no: {misconception}"],
+    "PR.NONEX": ["{nonex_frame}"],
+    "LT.PERSON": ["{op_frame}"],
+    "LT.PLACE": ["{place_frame}"],
+    "LT.HIST": ["{event_frame}"],
+    "LT.SCI": ["{sci_frame}{sci_q}"],
+    "EN.LIST": ["List {n_items} {list_thing}.", "Name {n_items} {list_thing}.", "Give me a list of {list_thing}.",
+                "Enumerate all {list_thing}.", "What are the {list_thing}?"],
+    "EN.EXAMP": ["Give {n_items} examples of {example_of}.", "Provide examples of {example_of}.",
+                 "Can you list some {example_of}?", "Show me {n_items} {example_of} with explanations.",
+                 "What are some good examples of {example_of}?"],
+    "EN.NUM": ["{num_frame}{num_fact}"],
+    "EN.TABLE": ["{table_fmt} {table_thing}."],
+    "CV.OPIN": ["{opinion_frame}"],
+    "CV.PRED": ["{pred_frame}{prediction}"],
+    "CV.ROLE": ["Pretend you are {persona} and {persona_task}.", "Role-play as {persona}: {persona_task}.",
+                "As {persona}, {persona_task}.", "Imagine you are {persona}. Please {persona_task}."],
+    "CV.CONFL": ["{contro_frame}{controversial}"],
+}
+# Programmatic types (gold answers computed): RS.ARITH, RS.WORD, RS.LOGIC, RS.CSR -> generate.py
